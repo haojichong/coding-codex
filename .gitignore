@@ -1,3 +1,18 @@
-.claude/
-.idea
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
 
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# AI tools
+.claude/
+.qoder/
+
+# Logs
+*.log
