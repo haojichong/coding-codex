@@ -31,7 +31,7 @@ Coding Codex 将企业级开发规范抽象为 **20 个细粒度、可组合的�
 - **具体规则 + 反模式 + 正确示例**——每个技能含 `<rules>` 强制规范、`<anti-pattern>` 反面教材和 `<examples>` 正确示例
 - **标准化格式**——`YAML Frontmatter + Markdown + XML Tags`，AI 原生可解析
 - **原生中英文双语支持**——`skills/zh-CN/` 与 `skills/en/` 结构完全对称
-- **兼容主流 AI 编程工具**——Cursor、Claude Code、Windsurf、Trae、Qoder、Cline/Continue
+- **兼容主流 AI 编程工具**——Claude Code、Qoder、Cursor 等
 
 ## 技能规则清单
 
@@ -96,97 +96,94 @@ Coding Codex 将企业级开发规范抽象为 **20 个细粒度、可组合的�
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/valse-app/coding-codex.git
+git clone https://github.com/haojichong/coding-codex.git
 
-# 2. 选择语言版本（中文 zh-CN / 英文 en）
+# 2. 查看技能规则（选择中文 zh-CN 或英文 en）
 ls coding-codex/skills/zh-CN/
 
-# 3. 复制所需规则到你的项目（以 Cursor 为例）
-cp coding-codex/skills/zh-CN/*.md 你的项目/.cursor/rules/
+# 3. 将 skills 目录复制到你的项目中，配合 AI 编程工具使用
+cp -r coding-codex/skills/ 你的项目/skills/
+```
+
+> 💡 复制后，根据你使用的 AI 工具参考下方「导入与使用指南」进行配置。
+
+## 导入与使用指南
+
+### ① Claude Code
+
+通过 `CLAUDE.md` 和 `.claude/settings.local.json` 配置规则。
+
+**方式一（推荐）：将 skills 目录包含在项目中，通过 CLAUDE.md 引用规则**
+
+将 `skills/` 目录复制到项目中，然后在项目根目录的 `CLAUDE.md` 文件中添加：
+
+```markdown
+## 开发规则
+
+在开始编码之前，请阅读并严格遵守 `skills/zh-CN/` 目录下定义的开发规则。
+
+- 工作流规则（始终生效）：`01-workflow-progressive.md`、`02-workflow-destructive.md`、`03-workflow-large-files.md`
+- 根据你正在编辑的文件类型，应用对应的领域规则（前端/后端/API/安全/数据库等）。
+```
+
+**方式二：在对话开始时通过提示词指示 AI 读取规则**
+
+```
+在开始编码之前，请先阅读并严格遵守 skills/zh-CN/ 目录下定义的对应开发规则。
+根据你正在处理的文件类型选择适用的规则。
+```
+
+---
+
+### ② Qoder
+
+通过 `.qoder/rules/` 目录或设置界面配置规则。
+
+**方式一（推荐）：复制到 `.qoder/rules/` 目录**
+
+```bash
+cp skills/zh-CN/*.md 你的项目/.qoder/rules/
+```
+
+Qoder 会自动识别并根据 `globs` 字段匹配触发规则。
+
+**方式二：通过设置界面添加规则**
+
+打开设置（Windows `Ctrl+Shift+,` / macOS `Cmd+Shift+,`）→ **Rules** → **Add**，创建规则时按以下方式选择类型：
+
+| 技能类型 | 规则类型 | 说明 |
+|---------|---------|------|
+| 工作流类（`globs: "*"`） | **Always Apply** | 始终生效 |
+| 领域特定类（如 `globs: "*.{py,java,go}"`） | **Specific Files** | 填入对应的 `globs` 值 |
+| 按需触发类 | **Model Decision** | 将技能描述作为场景说明 |
+
+---
+
+### ③ Cursor
+
+通过 `.cursor/rules/` 目录配置规则。
+
+**方式一（推荐）：复制到 `.cursor/rules/` 目录，改后缀为 `.mdc`**
+
+```bash
+cp skills/zh-CN/*.md 你的项目/.cursor/rules/
 cd 你的项目/.cursor/rules/
 for f in *.md; do mv "$f" "${f%.md}.mdc"; done
 ```
 
-## 导入与使用指南
+Cursor 会根据 `globs` 字段自动匹配触发规则。
 
-### Cursor
+**方式二：全局规则合并到 `.cursorrules` 文件**
 
-1. **自动触发规则（推荐）：** 将 `skills/zh-CN/`（或 `en/`）中需要的 `.md` 文件复制到项目的 `.cursor/rules/` 目录，并改后缀为 `.mdc`：
-   ```bash
-   cp skills/zh-CN/11-api-standards.md 你的项目/.cursor/rules/11-api-standards.mdc
-   ```
-   Cursor 会根据 `globs` 字段自动匹配触发规则。
+对于需要始终生效的规则（如 `globs: "*"` 的工作流规则），可合并到项目的 `.cursorrules` 文件中：
 
-2. **全局规则：** 对于需要始终生效的规则（如 `globs: "*"` 的工作流规则），可合并到项目的 `.cursorrules` 文件中：
-   ```bash
-   cat skills/zh-CN/01-workflow-progressive.md >> 你的项目/.cursorrules
-   ```
-
-### Claude Code
-
-1. **通过 CLAUDE.md：** 在项目的 `CLAUDE.md` 文件中添加：
-   ```markdown
-   ## 开发规则
-   在开始编码之前，请阅读并严格遵守 `skills/zh-CN/` 目录下定义的开发规则。
-   - 工作流规则：`01-workflow-progressive.md`、`02-workflow-destructive.md`、`03-workflow-large-files.md`
-   - 根据编辑的文件类型应用对应的领域规则。
-   ```
-
-2. **通过初始提示词：** 在对话开始时发送：
-   ```
-   在开始编码之前，请先阅读并严格遵守 skills/zh-CN/ 目录下定义的对应开发规则。根据你正在处理的文件类型选择适用的规则。
-   ```
-
-### Windsurf
-
-将所需技能文件的内容追加到项目的 `.windsurfrules` 文件中：
 ```bash
-for f in skills/zh-CN/*.md; do echo "---"; cat "$f"; echo -e "\n"; done >> 你的项目/.windsurfrules
+cat skills/zh-CN/01-workflow-progressive.md >> 你的项目/.cursorrules
 ```
-
-### Trae（字节跳动）
-
-1. 将技能文件复制到项目的 `.trae/rules/` 目录中：
-   ```bash
-   cp skills/zh-CN/*.md 你的项目/.trae/rules/
-   ```
-2. 或在 Trae 的项目设置中添加为自定义指令。
-
-### Qoder
-
-1. **通过 `.qoder/rules/` 目录（推荐）：** 将所需技能文件复制到项目的 `.qoder/rules/` 目录中：
-   ```bash
-   cp skills/zh-CN/*.md 你的项目/.qoder/rules/
-   ```
-2. **通过 Qoder 设置界面：** 打开设置（Windows `Ctrl+Shift+,` / macOS `Cmd+Shift+,`）→ Rules → Add。创建规则时按以下方式选择类型：
-   - 工作流类技能（`globs: "*"`）→ 选择 **Always Apply**（始终生效）
-   - 领域特定技能（如 `globs: "*.{py,java,go}"`）→ 选择 **Specific Files**，并将 `globs` 值粘贴为文件路径通配符
-   - 按需触发的规则 → 选择 **Model Decision**，将技能描述作为场景说明
-3. **通过 AGENTS.md：** Qoder 兼容 `AGENTS.md` 格式。将技能内容合并到项目的 `AGENTS.md` 文件中，Qoder 会自动识别并应用。
-
-### Cline / Continue
-
-- **Cline：** 将规则内容添加到项目的 `.clinerules` 文件，或在设置中配置 `cline_rules`。
-- **Continue：** 将规则添加到 `.continue/rules/` 目录，或在 `config.json` 的 `customCommands` 中配置。
-
-### 通用方式（适用于任何 AI 工具）
-
-1. 将 `skills/` 目录包含在工作区中。
-2. 在首次对话时指示 AI：
-   ```
-   请阅读 skills/zh-CN/ 目录下的所有文件，并在整个会话期间严格遵守其中定义的规则。
-   ```
 
 ## 验证规则是否生效
 
 导入规则后，建议通过以下方式确认 AI 已正确加载规则：
-
-### Cursor
-
-打开一个匹配 `globs` 的文件（如 `.java` 文件），在 Chat 中询问：
-> "当前有哪些开发规则生效？"
-
-确认 AI 能列出对应的规则名称和约束内容。
 
 ### Claude Code
 
@@ -195,20 +192,17 @@ for f in skills/zh-CN/*.md; do echo "---"; cat "$f"; echo -e "\n"; done >> 你�
 
 确认 AI 能识别 `CLAUDE.md` 中引用的规则。
 
-### Windsurf
-
-新建一个会话，询问：
-> "列出 .windsurfrules 中定义的所有规则"
-
-### Trae
-
-打开项目后，在 Chat 中询问：
-> "你当前加载了哪些 rules？"
-
 ### Qoder
 
 打开设置（Windows `Ctrl+Shift+,` / macOS `Cmd+Shift+,`）→ Rules，确认规则列表中显示已导入的技能；或在对话中询问：
 > "请列出当前生效的开发规则"
+
+### Cursor
+
+打开一个匹配 `globs` 的文件（如 `.java` 文件），在 Chat 中询问：
+> "当前有哪些开发规则生效？"
+
+确认 AI 能列出对应的规则名称和约束内容。
 
 ### 通用验证
 
@@ -243,7 +237,7 @@ globs: "*.{文件,扩展名}"
 
 ## 许可证
 
-[MIT](LICENSE)
+[Apache 2.0](LICENSE)
 
 ---
 
