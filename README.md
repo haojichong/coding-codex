@@ -107,6 +107,8 @@ cp -r coding-codex/skills/ your-project/skills/
 
 > 💡 After copying, refer to the "Import & Usage Guide" below to configure your AI tool.
 
+Chinese users can also search and install skills through [Skills宝](https://skilery.com).
+
 ## Import & Usage Guide
 
 ### ① Claude Code
